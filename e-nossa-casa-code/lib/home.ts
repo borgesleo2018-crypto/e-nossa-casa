@@ -14,20 +14,36 @@ export function useHouse() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
+  // Busca os perfis separadamente e junta em JS: o PostgREST não consegue
+  // resolver o embed "profile:profiles(*)" porque home_members.user_id
+  // referencia auth.users, e não profiles — o embed falhava com
+  // "Could not find a relationship", o load() retornava erro e o app
+  // dizia que não havia casa, mesmo com casa e membro salvos no banco.
+  async function attachProfiles<T extends { user_id: string }>(rows: T[]): Promise<(T & { profile: { full_name: string | null; avatar_url: string | null } | null })[]> {
+    if (rows.length === 0) return [];
+    const ids = [...new Set(rows.map((r) => r.user_id))];
+    const { data: profs } = await supabase.from("profiles").select("id, full_name, avatar_url").in("id", ids);
+    const byId = new Map((profs ?? []).map((p: any) => [p.id, p]));
+    return rows.map((r) => ({ ...r, profile: byId.get(r.user_id) ?? null }));
+  }
+
+  // Devolve a casa carregada (ou null): o Dashboard usa isso para só dizer
+  // "Casa criada!" depois de confirmar que a casa realmente apareceu.
+  async function load(): Promise<Home | null> {
     setLoading(true); setError(null);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
+    if (!user) { setHome(null); setMembers([]); setLoading(false); return null; }
     setUserId(user.id); setUserEmail(user.email ?? null);
-    const { data: mem, error: e1 } = await supabase.from("home_members").select("*, profile:profiles(*)").eq("user_id", user.id).limit(1).maybeSingle();
-    if (e1) { setError(e1.message); setLoading(false); return; }
-    if (!mem) { setLoading(false); return; }
+    const { data: mem, error: e1 } = await supabase.from("home_members").select("*").eq("user_id", user.id).limit(1).maybeSingle();
+    if (e1) { setError(e1.message); setLoading(false); return null; }
+    if (!mem) { setHome(null); setMembers([]); setLoading(false); return null; }
     setRole(mem.role);
     const { data: h } = await supabase.from("homes").select("*").eq("id", mem.home_id).single();
     setHome(h ?? null);
-    const { data: all } = await supabase.from("home_members").select("*, profile:profiles(*)").eq("home_id", mem.home_id).order("points", { ascending: false });
-    setMembers((all as HomeMember[]) ?? []);
+    const { data: all } = await supabase.from("home_members").select("*").eq("home_id", mem.home_id).order("points", { ascending: false });
+    setMembers((await attachProfiles((all as HomeMember[]) ?? [])) as HomeMember[]);
     setLoading(false);
+    return h ?? null;
   }
   useEffect(() => { load(); }, []);
   return { userId, userEmail, home, members, role, loading, error, reload: load };

@@ -28,7 +28,11 @@ export default function Dashboard() {
       const res = await fetch("/api/homes", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ name: name.trim() }) });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.home) { toast(out.error ?? "Erro ao criar a casa.", "error"); setCreating(false); return; }
-      toast("Casa criada! Bem-vindo(a) ao É Nossa Casa."); reload(); setCreating(false); }}>
+      // Só comemora depois de confirmar que a casa carregou de verdade.
+      // Antes, o "Casa criada!" aparecia mesmo quando a casa não aparecia depois.
+      const created = await reload();
+      if (!created) { toast("A casa foi criada no servidor, mas não consegui carregá-la. Atualiza a página e tenta de novo.", "error"); setCreating(false); return; }
+      toast("Casa criada! Bem-vindo(a) ao É Nossa Casa."); setCreating(false); }}>
       <input className={inputCls} placeholder="Nome da casa — ex.: Casa da Praia" value={name} onChange={(e) => setName(e.target.value)} />
       <button className={btnPrimary} disabled={creating}>Criar casa</button></form>
     <p className="text-sm text-muted mt-3">Já foi convidado? Entre com o código em <Link className="text-watermelon" href="/moradores">Moradores → Entrar com código</Link>.</p></Card></main>);

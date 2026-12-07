@@ -419,3 +419,15 @@ create policy feed_photos_delete on storage.objects for delete using (bucket_id 
 -- insert into public.expense_categories (home_id, name, color) values
 --   ('SUA-CASA-UUID','Mercado','#FF385C'),('SUA-CASA-UUID','Contas','#6366F1'),
 --   ('SUA-CASA-UUID','Lazer','#F59E0B'),('SUA-CASA-UUID','Pets','#10B981'),('SUA-CASA-UUID','Outros','#6B7280');
+
+-- ============ GRANTS (permissão de acesso às tabelas) ============
+-- Sem isto, o Postgres bloqueia o acesso com "permission denied"
+-- mesmo com as políticas RLS corretas. As tabelas criadas por SQL
+-- não recebem permissão automática para anon/authenticated/service_role.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant all on all functions in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
