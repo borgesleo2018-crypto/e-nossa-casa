@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import HouseLogo from "./HouseLogo";
 const LINKS = [

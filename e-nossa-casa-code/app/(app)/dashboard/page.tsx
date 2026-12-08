@@ -55,6 +55,11 @@ export default function Dashboard() {
     setTasks(t.data ?? []); setExpenses(e.data ?? []); setEvents(ev.data ?? []); setCompletions(c.data ?? []);
   })(); }, [home]);
   const todayISO = new Date().toISOString().slice(0, 10);
+  const completedToday = completions.filter((c) => (c.created_at ?? "").slice(0, 10) === todayISO).length;
+  const myMember = members.find((m) => m.user_id === userId);
+  const myName = myMember?.profile?.full_name ?? "";
+  const todayTotal = tasks.length + completedToday;
+  const todayPct = todayTotal ? Math.round((completedToday / todayTotal) * 100) : 0;
   const reminders = [
     ...tasks.filter((t) => t.due_date && t.due_date <= todayISO).map((t) => ({ kind: "Tarefa", text: t.title, href: "/tarefas", late: t.due_date < todayISO })),
     ...events.filter((ev) => (ev.starts_at ?? "").slice(0, 10) === todayISO).map((ev) => ({ kind: "Evento", text: ev.title, href: "/calendario", late: false })),
@@ -96,7 +101,14 @@ export default function Dashboard() {
   const top = [...members].sort((a, b) => b.points - a.points).slice(0, 3);
   const stats: [string, string, string][] = [["Moradores", String(members.length), "👥"], ["Tarefas", String(tasks.length), "✅"], ["Despesas (total)", fmtBRL(totalExp), "💰"], ["Próximos eventos", String(events.length), "📅"]];
   return (<main>
-    <PageHeader title={`Olá, ${home!.name} 🏠`} sub="Resumo da casa — progresso, ranking e próximos compromissos." />
+    <div className="flex items-center gap-3 mb-5">
+      {myMember?.profile?.avatar_url ? <img src={myMember.profile.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-watermelon-soft text-watermelon flex items-center justify-center font-bold text-lg">{(myName || "M")[0]}</span>}
+      <div><p className="text-sm text-muted">Olá{myName ? `, ${myName.split(" ")[0]}` : ""} 👋</p><h1 className="text-xl md:text-2xl font-bold tracking-tight leading-tight">{home!.name} 🏠</h1></div>
+    </div>
+    <Card className="mb-6"><div className="flex justify-between text-sm mb-2"><span className="font-medium">Progresso de hoje</span><b>{completedToday} de {todayTotal} tarefas concluídas</b></div>
+      <div className="h-3 bg-gray-100 rounded-full overflow-hidden"><div className="h-3 bg-watermelon rounded-full transition-all" style={{ width: `${todayPct}%` }} /></div>
+      <p className="text-xs text-muted mt-2">{todayPct === 100 && todayTotal > 0 ? "Dia completo! 🎉" : todayPct > 0 ? "Bom ritmo — continua assim!" : "Nada concluído ainda hoje. Que tal começar por uma tarefa?"}</p>
+    </Card>
     {home!.invite_code ? (
       <Card className="mb-6"><div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="font-semibold">🏠 Código da casa</h2><p className="text-2xl font-bold tracking-widest text-watermelon mt-1">{home!.invite_code}</p><p className="text-sm text-muted">Manda esse código para convidar alguém para a sua casa.</p></div>

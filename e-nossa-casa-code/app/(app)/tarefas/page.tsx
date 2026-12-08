@@ -8,8 +8,8 @@ import type { Task } from "@/lib/types";
 export default function Tarefas() {
   const toast = useToast();
   const { userId, home, role } = useHouse();
-  const [tasks, setTasks] = useState<Task[]>([]); const [title, setTitle] = useState("");
-  const [points, setPoints] = useState(10); const [freq, setFreq] = useState("semanal");
+  const [query, setQuery] = useState("");
+  const visibleTasks = tasks.filter((t) => t.title.toLowerCase().includes(query.toLowerCase()));
   const load = async () => { if (!home) return; const { data } = await supabase.from("tasks").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }); setTasks((data as Task[]) ?? []); };
   useEffect(() => { load(); }, [home]);
   if (!home) return <p>Crie sua casa no Dashboard primeiro.</p>;
@@ -37,8 +37,11 @@ export default function Tarefas() {
       <input className={inputCls + " w-24"} type="number" min={1} value={points} onChange={(e) => setPoints(Number(e.target.value))} aria-label="Pontos" />
       <select className={inputCls + " w-36"} value={freq} onChange={(e) => setFreq(e.target.value)}><option value="diaria">Diária</option><option value="semanal">Semanal</option><option value="mensal">Mensal</option><option value="unica">Única</option></select>
       <button className={btnPrimary}>Criar tarefa</button></form></Card>
-    <div className="grid gap-3 mt-4">{tasks.length === 0 && <Card><p className="text-sm text-muted">Nenhuma tarefa ainda.</p></Card>}
-      {tasks.map((t) => (<Card key={t.id}><div className="flex justify-between items-center gap-3">
+    <div className="grid gap-3 mt-4">
+      <input className={inputCls} placeholder="🔍 Buscar tarefa..." value={query} onChange={(e) => setQuery(e.target.value)} />
+      {tasks.length === 0 && <Card><div className="text-center py-6"><p className="text-4xl">✅</p><p className="font-semibold mt-2">Nenhuma tarefa ainda</p><p className="text-sm text-muted mt-1">Cria a primeira tarefa da casa no formulário acima — ela já vale pontos.</p></div></Card>}
+      {tasks.length > 0 && visibleTasks.length === 0 && <Card><p className="text-sm text-muted text-center py-4">Nada com “{query}”. Tenta outro termo.</p></Card>}
+      {visibleTasks.map((t) => (<Card key={t.id}><div className="flex justify-between items-center gap-3">
         <div><b>{t.title}</b><p className="text-xs text-muted">{t.frequency} • {t.points} pts {t.due_date ? `• até ${t.due_date}` : ""}</p></div>
         <div className="flex gap-2"><button className={btnPrimary} onClick={() => complete(t)}>Concluir ✓</button><button className={btnGhost} onClick={() => remove(t.id)}>Excluir</button></div>
       </div></Card>))}</div>

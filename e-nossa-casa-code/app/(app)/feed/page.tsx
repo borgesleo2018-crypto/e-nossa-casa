@@ -62,5 +62,5 @@ export default function Feed() {
       <div className="mt-2 space-y-1">{p.comments.map((c: any) => (<p key={c.id} className="text-sm bg-gray-50 rounded-lg px-3 py-1.5"><b>{nameOf(c.user_id)}</b>: {c.text}</p>))}</div>
       <div className="flex gap-2 mt-2"><input className={inputCls} placeholder="Comentar..." value={commentText[p.id] ?? ""} onChange={(e) => setCommentText((s) => ({ ...s, [p.id]: e.target.value }))} /><button className={btnPrimary} onClick={() => addComment(p.id)}>Enviar</button></div>
     </Card>))}
-      {posts.length === 0 && <Card><p className="text-sm text-muted">Nenhum post ainda. Publique a primeira foto da casa! 📷</p></Card>}</div></main>);
+      {posts.length === 0 && <Card><div className="text-center py-6"><p className="text-4xl">📷</p><p className="font-semibold mt-2">O feed está vazio</p><p className="text-sm text-muted mt-1">Publica a primeira foto ou novidade da casa no formulário acima.</p></div></Card>}</div></main>);
 }
