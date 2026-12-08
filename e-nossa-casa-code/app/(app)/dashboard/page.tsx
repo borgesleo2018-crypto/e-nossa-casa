@@ -101,7 +101,7 @@ export default function Dashboard() {
   const top = [...members].sort((a, b) => b.points - a.points).slice(0, 3);
   const stats: [string, string, string][] = [["Moradores", String(members.length), "👥"], ["Tarefas", String(tasks.length), "✅"], ["Despesas (total)", fmtBRL(totalExp), "💰"], ["Próximos eventos", String(events.length), "📅"]];
   const quickLinks = [
-    { label: "Tarefas", href: "/tarefas", icon: "\u2705", sub: tasks.length ? `${tasks.length} pendente(s)` : "Tudo em dia" },
+    { label: "Rotina", href: "/tarefas", icon: "\U0001F4CB", sub: tasks.length ? `${tasks.length} pendente(s)` : "Tudo em dia" },
     { label: "Compras", href: "/compras", icon: "\U0001F6D2", sub: "Lista da casa" },
     { label: "Despesas", href: "/despesas", icon: "\U0001F4B0", sub: monthExpenses ? `${fmtBRL(monthExpenses)} este m\u00EAs` : "Nada este m\u00EAs" },
     { label: "Feed", href: "/feed", icon: "\U0001F4F0", sub: "Fotos e novidades" },

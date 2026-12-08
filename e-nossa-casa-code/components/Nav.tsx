@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import HouseLogo from "./HouseLogo";
 const LINKS = [
-  ["Dashboard", "/dashboard", "🏠"], ["Moradores", "/moradores", "👥"], ["Tarefas", "/tarefas", "✅"],
+  ["Dashboard", "/dashboard", "🏠"], ["Moradores", "/moradores", "👥"], ["Rotina", "/tarefas", "📋"],
   ["Ranking", "/ranking", "🏆"], ["Loja", "/loja", "🎁"], ["Compras", "/compras", "🛒"],
   ["Desejos", "/desejos", "💭"], ["Pets", "/pets", "🐾"], ["Despesas", "/despesas", "💰"],
   ["Agenda", "/calendario", "📅"], ["Mural", "/mural", "📌"], ["Feed", "/feed", "📰"],

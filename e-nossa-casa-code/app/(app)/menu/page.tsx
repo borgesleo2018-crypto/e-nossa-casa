@@ -9,8 +9,8 @@ const GROUPS: { title: string; items: { label: string; href: string; icon: strin
     { label: "Moradores", href: "/moradores", icon: "👥", desc: "Quem mora aqui, convites e código da casa" },
     { label: "Ranking", href: "/ranking", icon: "🏆", desc: "Pontos, medalhas e quem está na frente" },
   ]},
-  { title: "Rotina", items: [
-    { label: "Tarefas", href: "/tarefas", icon: "✅", desc: "Tarefas da casa e pontos" },
+  { title: "Dia a dia", items: [
+    { label: "Rotina", href: "/tarefas", icon: "📋", desc: "Tarefas, pontos e tudo da casa" },
     { label: "Agenda", href: "/calendario", icon: "📅", desc: "Compromissos e eventos" },
     { label: "Pets", href: "/pets", icon: "🐾", desc: "Cuidados e lembretes dos pets" },
   ]},
