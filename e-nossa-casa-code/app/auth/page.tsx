@@ -30,9 +30,10 @@ export default function AuthPage() {
     setLoading(false);
   }
   return (<main className="min-h-screen flex items-center justify-center p-4">
-    <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-soft space-y-3">
-      <div className="flex items-center gap-3"><HouseLogo /><h1 className="text-xl font-bold">É Nossa Casa</h1></div>
+    <form onSubmit={submit} className="w-full max-w-sm rounded-3xl border border-black/[0.04] bg-white p-7 shadow-[0_2px_16px_rgba(0,0,0,0.04)] space-y-3">
+      <div className="flex items-center gap-3"><HouseLogo /><h1 className="text-xl font-bold tracking-tight">É Nossa Casa</h1></div>
       <p className="text-sm text-muted">{mode === "login" ? "Entre com seu e-mail e senha." : "Crie sua conta para montar sua casa."}</p>
+      <p className="text-xs text-muted">Em período de teste — sua conta e sua casa ficam salvas.</p>
       {mode === "signup" && <input className={inputCls} placeholder="Seu nome" value={name} onChange={(e)=>setName(e.target.value)} />}
       <input className={inputCls} placeholder="E-mail" type="email" value={email} onChange={(e)=>setEmail(e.target.value)} required />
       <input className={inputCls} placeholder="Senha" type="password" value={password} onChange={(e)=>setPassword(e.target.value)} required />

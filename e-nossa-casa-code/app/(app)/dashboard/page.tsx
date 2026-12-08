@@ -38,11 +38,12 @@ export default function Dashboard() {
     <p className="text-sm text-muted mt-3">Já foi convidado? Entre com o código em <Link className="text-watermelon" href="/moradores">Moradores → Entrar com código</Link>.</p></Card></main>);
   const totalExp = expenses.reduce((s, x) => s + Number(x.amount), 0);
   const top = [...members].sort((a, b) => b.points - a.points).slice(0, 3);
+  const stats: [string, string, string][] = [["Moradores", String(members.length), "👥"], ["Tarefas", String(tasks.length), "✅"], ["Despesas (total)", fmtBRL(totalExp), "💰"], ["Próximos eventos", String(events.length), "📅"]];
   return (<main>
     <PageHeader title={`Olá, ${home!.name} 🏠`} sub="Resumo da casa — progresso, ranking e próximos compromissos." />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-      {[["Moradores", members.length], ["Tarefas", tasks.length], ["Despesas (total)", fmtBRL(totalExp)], ["Próximos eventos", events.length]].map(([l, v]) => (
-        <Card key={l as string}><p className="text-xs text-muted">{l}</p><p className="text-xl font-bold mt-1">{v}</p></Card>))}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+      {stats.map(([l, v, icon]) => (
+        <Card key={l} className="transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.08)]"><span className="text-xl leading-none">{icon}</span><p className="text-xs text-muted mt-2">{l}</p><p className="text-2xl font-bold tracking-tight mt-0.5">{v}</p></Card>))}
     </div>
     <div className="grid md:grid-cols-2 gap-4">
       <Card><h2 className="font-semibold mb-3">🏆 Ranking — top 3</h2>{top.length === 0 ? <p className="text-sm text-muted">Ninguém pontuou ainda.</p> : top.map((m, i) => (
