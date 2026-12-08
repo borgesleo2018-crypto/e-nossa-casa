@@ -11,8 +11,14 @@ export default function Moradores() {
   const { userId, home, members, role, reload } = useHouse();
   const [email, setEmail] = useState(""); const [code, setCode] = useState("");
   const [invites, setInvites] = useState<Invitation[]>([]); const [sending, setSending] = useState(false);
+  const [myName, setMyName] = useState("");
   const loadInvites = async () => { if (!home) return; const { data } = await supabase.from("invitations").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }); setInvites((data as Invitation[]) ?? []); };
   useEffect(() => { loadInvites(); }, [home]);
+  // Hooks sempre no topo, antes do retorno de "sem casa": se useState/useEffect
+  // ficarem depois do `if (!home) return`, o React quebra a página com
+  // "client-side exception" quando a casa carrega.
+  const myFullName = members.find((m) => m.user_id === userId)?.profile?.full_name;
+  useEffect(() => { if (myFullName) setMyName(myFullName); }, [myFullName]);
   if (!home) return <p>Você ainda não tem casa. Crie uma em <a className="text-watermelon" href="/dashboard">Dashboard</a>.</p>;
   async function invite(e: React.FormEvent) {
     e.preventDefault();
@@ -50,9 +56,6 @@ export default function Moradores() {
     if (error) return toast(error.message, "error");
     toast("Código da casa criado: " + newCode); reload();
   }
-  const myMember = members.find((m) => m.user_id === userId);
-  const [myName, setMyName] = useState("");
-  useEffect(() => { if (myMember?.profile?.full_name) setMyName(myMember.profile.full_name); }, [myMember?.profile?.full_name]);
   async function saveMyName(e: React.FormEvent) {
     e.preventDefault();
     if (!myName.trim()) return toast("Informe seu nome.", "error");
