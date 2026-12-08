@@ -2,7 +2,7 @@ export type Role = "admin" | "morador";
 export type TaskFrequency = "diaria" | "semanal" | "mensal" | "unica";
 export type Priority = "baixa" | "media" | "alta";
 
-export interface Home { id: string; name: string; owner_id: string; created_at: string; }
+export interface Home { id: string; name: string; owner_id: string; created_at: string; invite_code?: string | null; }
 export interface Profile { id: string; full_name: string | null; avatar_url: string | null; created_at: string; }
 export interface HomeMember { id: string; home_id: string; user_id: string; role: Role; points: number; created_at: string; profile?: Profile | null; }
 export interface Invitation { id: string; home_id: string; email: string; code: string; role: Role; status: "pending" | "accepted" | "expired" | "email_sent" | "failed"; invited_by: string | null; created_at: string; }

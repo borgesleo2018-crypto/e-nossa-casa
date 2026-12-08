@@ -8,6 +8,7 @@ create table if not exists public.homes (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   owner_id uuid not null references auth.users(id) on delete cascade,
+  invite_code text unique,
   created_at timestamptz not null default now()
 );
 create table if not exists public.profiles (

@@ -16,7 +16,7 @@ export default function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name || null } } });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, full_name: name || null });
         toast("Conta criada! Confirme o e-mail se o Supabase pedir, depois entre.");

@@ -34,6 +34,14 @@ export function useHouse() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setHome(null); setMembers([]); setLoading(false); return null; }
     setUserId(user.id); setUserEmail(user.email ?? null);
+    // Garante que o perfil exista: sem ele, Moradores/Ranking mostram só
+    // "Morador" em vez do nome. O cadastro antigo falhava aqui por falta
+    // de GRANT, então perfis de contas já criadas podem estar faltando.
+    const { data: prof } = await supabase.from("profiles").select("id").eq("id", user.id).maybeSingle();
+    if (!prof) {
+      const fallback = (user.user_metadata as any)?.full_name || user.email?.split("@")[0] || null;
+      await supabase.from("profiles").upsert({ id: user.id, full_name: fallback });
+    }
     const { data: mem, error: e1 } = await supabase.from("home_members").select("*").eq("user_id", user.id).limit(1).maybeSingle();
     if (e1) { setError(e1.message); setLoading(false); return null; }
     if (!mem) { setHome(null); setMembers([]); setLoading(false); return null; }

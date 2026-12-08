@@ -34,12 +34,36 @@ export default function Moradores() {
   }
   async function join(e: React.FormEvent) {
     e.preventDefault();
-    const { data: inv, error } = await supabase.from("invitations").select("*").eq("code", code.trim().toUpperCase()).eq("status", "pending").maybeSingle();
-    if (error || !inv) return toast("Código inválido ou já usado.", "error");
-    const { error: e2 } = await supabase.from("home_members").insert({ home_id: inv.home_id, user_id: userId, role: inv.role, points: 0 });
-    if (e2) return toast(e2.message, "error");
-    await supabase.from("invitations").update({ status: "accepted" }).eq("id", inv.id);
-    toast("Você entrou na casa!"); reload();
+    const clean = code.trim().toUpperCase();
+    if (!clean) return toast("Informe o código da casa.", "error");
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return toast("Sua sessão expirou. Entre novamente.", "error");
+    const res = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ code: clean }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) return toast(out.error ?? "Código inválido ou já usado.", "error");
+    toast("Você entrou na casa!"); setCode(""); reload();
+  }
+  async function generateHouseCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const newCode = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+    const { error } = await supabase.from("homes").update({ invite_code: newCode }).eq("id", home!.id);
+    if (error) return toast(error.message, "error");
+    toast("Código da casa criado: " + newCode); reload();
+  }
+  const myMember = members.find((m) => m.user_id === userId);
+  const [myName, setMyName] = useState("");
+  useEffect(() => { if (myMember?.profile?.full_name) setMyName(myMember.profile.full_name); }, [myMember?.profile?.full_name]);
+  async function saveMyName(e: React.FormEvent) {
+    e.preventDefault();
+    if (!myName.trim()) return toast("Informe seu nome.", "error");
+    const { error } = await supabase.from("profiles").upsert({ id: userId, full_name: myName.trim() });
+    if (error) return toast(error.message, "error");
+    toast("Nome salvo!"); reload();
+  }
+  function shareHouseCode() {
+    const text = `Entra na minha casa no É Nossa Casa! Código: ${home!.invite_code} — https://e-nossa-casa-u7hw.vercel.app`;
+    if (navigator.share) navigator.share({ title: "É Nossa Casa", text }).catch(() => {});
+    else { navigator.clipboard.writeText(text); toast("Convite copiado! Cola no WhatsApp."); }
   }
   async function adjustPoints(memberId: string, delta: number) {
     if (role !== "admin") return toast("Só o administrador pode ajustar pontos.", "error");
@@ -51,7 +75,21 @@ export default function Moradores() {
   }
   return (<main>
     <PageHeader title="Moradores" sub={`${home!.name} — ${members.length} morador(es). Papéis: admin gerencia a casa; morador participa.`} />
-    <div className="grid md:grid-cols-2 gap-4">
+    <Card><h2 className="font-semibold mb-2">👤 Seu nome</h2>
+      <p className="text-sm text-muted">É esse nome que aparece em Moradores e no Ranking. Se está aparecendo só “Morador”, digita seu nome aqui e salva.</p>
+      <form onSubmit={saveMyName} className="flex gap-2 mt-3"><input className={inputCls} placeholder="Seu nome — ex.: Leonardo Borges" value={myName} onChange={(e) => setMyName(e.target.value)} /><button className={btnPrimary}>Salvar nome</button></form>
+    </Card>
+    <Card><h2 className="font-semibold mb-2">🏠 Código da casa</h2>
+      {home!.invite_code ? (<>
+        <p className="text-3xl font-bold tracking-widest text-watermelon">{home!.invite_code}</p>
+        <p className="text-sm text-muted mt-1">Manda esse código para quem você quiser convidar. A pessoa cria a conta, entra em Moradores → Entrar com código e digita esse código.</p>
+        <div className="flex gap-2 mt-3"><button className={btnPrimary} onClick={() => { navigator.clipboard.writeText(home!.invite_code!); toast("Código copiado!"); }}>Copiar código</button><button className={btnGhost} onClick={shareHouseCode}>Compartilhar</button></div>
+      </>) : role === "admin" ? (<>
+        <p className="text-sm text-muted">Sua casa ainda não tem código. Gera um para convidar pessoas.</p>
+        <button className={btnPrimary + " mt-3"} onClick={generateHouseCode}>Gerar código da casa</button>
+      </>) : (<p className="text-sm text-muted">O administrador ainda não gerou o código da casa.</p>)}
+    </Card>
+    <div className="grid md:grid-cols-2 gap-4 mt-4">
       <Card><h2 className="font-semibold mb-3">Moradores</h2>
         {members.map((m) => (<div key={m.id} className="flex items-center justify-between py-2 border-b last:border-0">
           <div><b>{m.profile?.full_name ?? "Morador"}</b> <span className="text-xs bg-watermelon-soft text-watermelon rounded-full px-2 py-0.5">{m.role}</span>

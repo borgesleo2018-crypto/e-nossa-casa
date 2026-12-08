@@ -24,8 +24,16 @@ export async function POST(req: Request) {
     if (userError || !user) return NextResponse.json({ error: "Sessão inválida. Entre novamente." }, { status: 401 });
 
     const admin = supabaseAdmin();
-    const { data: home, error } = await admin.from("homes").insert({ name: String(name).trim(), owner_id: user.id }).select().single();
-    if (error || !home) return NextResponse.json({ error: error?.message ?? "Erro ao criar a casa." }, { status: 400 });
+    // Código da casa: 6 caracteres fáceis de ditar (sem 0/O e 1/I).
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const makeCode = () => Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+    let home: any = null;
+    for (let attempt = 0; attempt < 3 && !home; attempt++) {
+      const { data, error: insertError } = await admin.from("homes").insert({ name: String(name).trim(), owner_id: user.id, invite_code: makeCode() }).select().single();
+      if (!insertError && data) home = data;
+      else if (insertError && !String(insertError.message).includes("invite_code")) return NextResponse.json({ error: insertError.message }, { status: 400 });
+    }
+    if (!home) return NextResponse.json({ error: "Erro ao criar a casa." }, { status: 400 });
 
     // A ligação do usuário com a casa é obrigatória: sem ela, o app mostra
     // "Casa criada!" mas depois diz que não há casa. Se falhar, apaga a
