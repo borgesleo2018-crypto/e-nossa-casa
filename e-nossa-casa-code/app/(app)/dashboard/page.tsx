@@ -101,24 +101,24 @@ export default function Dashboard() {
   const top = [...members].sort((a, b) => b.points - a.points).slice(0, 3);
   const stats: [string, string, string][] = [["Moradores", String(members.length), "👥"], ["Tarefas", String(tasks.length), "✅"], ["Despesas (total)", fmtBRL(totalExp), "💰"], ["Próximos eventos", String(events.length), "📅"]];
   const quickLinks = [
-    { label: "Rotina", href: "/tarefas", icon: "\U0001F4CB", sub: tasks.length ? `${tasks.length} pendente(s)` : "Tudo em dia" },
-    { label: "Compras", href: "/compras", icon: "\U0001F6D2", sub: "Lista da casa" },
-    { label: "Despesas", href: "/despesas", icon: "\U0001F4B0", sub: monthExpenses ? `${fmtBRL(monthExpenses)} este m\u00EAs` : "Nada este m\u00EAs" },
-    { label: "Feed", href: "/feed", icon: "\U0001F4F0", sub: "Fotos e novidades" },
-    { label: "Moradores", href: "/moradores", icon: "\U0001F465", sub: `${members.length} morador(es)` },
-    { label: "Agenda", href: "/calendario", icon: "\U0001F4C5", sub: events.length ? `${events.length} evento(s)` : "Sem eventos" },
+    { label: "Rotina", href: "/tarefas", icon: "📋", sub: tasks.length ? `${tasks.length} pendente(s)` : "Tudo em dia" },
+    { label: "Compras", href: "/compras", icon: "🛒", sub: "Lista da casa" },
+    { label: "Despesas", href: "/despesas", icon: "💰", sub: monthExpenses ? `${fmtBRL(monthExpenses)} este mês` : "Nada este mês" },
+    { label: "Feed", href: "/feed", icon: "📰", sub: "Fotos e novidades" },
+    { label: "Moradores", href: "/moradores", icon: "👥", sub: `${members.length} morador(es)` },
+    { label: "Agenda", href: "/calendario", icon: "📅", sub: events.length ? `${events.length} evento(s)` : "Sem eventos" },
   ];
-  const nextStep = !stepsDone.invite ? { text: "Convide algu\u00E9m para a casa", href: "/moradores" } : !stepsDone.task ? { text: "Crie a primeira tarefa", href: "/tarefas" } : !stepsDone.expense ? { text: "Registre a primeira despesa", href: "/despesas" } : null;
+  const nextStep = !stepsDone.invite ? { text: "Convide alguém para a casa", href: "/moradores" } : !stepsDone.task ? { text: "Crie a primeira tarefa", href: "/tarefas" } : !stepsDone.expense ? { text: "Registre a primeira despesa", href: "/despesas" } : null;
   return (<main>
     <div className="flex items-center gap-3 mb-5">
       {myMember?.profile?.avatar_url ? <img src={myMember.profile.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-watermelon-soft text-watermelon flex items-center justify-center font-bold text-lg">{(myName || "M")[0]}</span>}
-      <div><p className="text-sm text-muted">Ol\u00E1{myName ? `, ${myName.split(" ")[0]}` : ""} \U0001F44B</p><h1 className="text-xl md:text-2xl font-bold tracking-tight leading-tight">{home!.name} \U0001F3E0</h1></div>
+      <div><p className="text-sm text-muted">Olá{myName ? `, ${myName.split(" ")[0]}` : ""} 👋</p><h1 className="text-xl md:text-2xl font-bold tracking-tight leading-tight">{home!.name} 🏠</h1></div>
     </div>
-    <Card className="mb-6"><div className="flex justify-between text-sm mb-2"><span className="font-medium">Progresso de hoje</span><b>{completedToday} de {todayTotal} tarefas conclu\u00EDdas</b></div>
+    <Card className="mb-6"><div className="flex justify-between text-sm mb-2"><span className="font-medium">Progresso de hoje</span><b>{completedToday} de {todayTotal} tarefas concluídas</b></div>
       <div className="h-3 bg-gray-100 rounded-full overflow-hidden"><div className="h-3 bg-watermelon rounded-full transition-all" style={{ width: `${todayPct}%` }} /></div>
-      <p className="text-xs text-muted mt-2">{todayPct === 100 && todayTotal > 0 ? "Dia completo! \U0001F389" : todayPct > 0 ? "Bom ritmo \u2014 continua assim!" : "Nada conclu\u00EDdo ainda hoje. Que tal come\u00E7ar por uma tarefa?"}</p>
+      <p className="text-xs text-muted mt-2">{todayPct === 100 && todayTotal > 0 ? "Dia completo! 🎉" : todayPct > 0 ? "Bom ritmo — continua assim!" : "Nada concluído ainda hoje. Que tal começar por uma tarefa?"}</p>
     </Card>
-    <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-1 mb-2">Acesso r\u00E1pido</h2>
+    <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-1 mb-2">Acesso rápido</h2>
     <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
       {quickLinks.map((q) => (
         <Link key={q.href} href={q.href} className="rounded-3xl border border-black/[0.04] bg-white p-4 shadow-[0_2px_16px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.08)]">
@@ -130,33 +130,33 @@ export default function Dashboard() {
     </div>
     {home!.invite_code ? (
       <button onClick={copyHouseCode} className="w-full mb-6 rounded-full border border-black/[0.04] bg-white px-4 py-3 shadow-[0_2px_16px_rgba(0,0,0,0.04)] flex items-center justify-between text-sm">
-        <span>\U0001F3E0 C\u00F3digo da casa: <b className="tracking-widest text-watermelon">{home!.invite_code}</b></span><span className="text-muted">Copiar</span>
+        <span>🏠 Código da casa: <b className="tracking-widest text-watermelon">{home!.invite_code}</b></span><span className="text-muted">Copiar</span>
       </button>
     ) : null}
     {nextStep && (
-      <Link href={nextStep.href} className="block mb-6 rounded-full bg-watermelon-soft text-watermelon px-4 py-3 text-sm font-medium text-center">\U0001F44B Pr\u00F3ximo passo: {nextStep.text} \u2192</Link>
+      <Link href={nextStep.href} className="block mb-6 rounded-full bg-watermelon-soft text-watermelon px-4 py-3 text-sm font-medium text-center">👋 Próximo passo: {nextStep.text} →</Link>
     )}
     {reminders.length > 0 && (
-      <Card className="mb-6"><h2 className="font-semibold mb-2">\U0001F514 Lembretes de hoje</h2>
+      <Card className="mb-6"><h2 className="font-semibold mb-2">🔔 Lembretes de hoje</h2>
         {reminders.map((r, i) => (
-          <Link key={i} href={r.href} className="flex justify-between py-1.5 border-b last:border-0 text-sm"><span>{r.kind === "Tarefa" ? "\u2705" : "\U0001F4C5"} {r.text}</span>{r.late && <span className="text-red-500 text-xs font-semibold">atrasada</span>}</Link>
+          <Link key={i} href={r.href} className="flex justify-between py-1.5 border-b last:border-0 text-sm"><span>{r.kind === "Tarefa" ? "✅" : "📅"} {r.text}</span>{r.late && <span className="text-red-500 text-xs font-semibold">atrasada</span>}</Link>
         ))}
       </Card>
     )}
     <div className="grid md:grid-cols-2 gap-4">
       {top.length > 0 && top[0].points > 0 && (
-        <Card><h2 className="font-semibold mb-3">\U0001F3C6 Ranking \u2014 top 3</h2>{top.map((m, i) => (
-          <div key={m.id} className="flex justify-between py-2 border-b last:border-0"><span>{i + 1}. {m.profile?.full_name ?? "Morador"} \u2014 {medalFor(m.points)}</span><b>{m.points} pts</b></div>))}
-          <Link href="/ranking" className="text-sm text-watermelon">Ver ranking completo \u2192</Link></Card>
+        <Card><h2 className="font-semibold mb-3">🏆 Ranking — top 3</h2>{top.map((m, i) => (
+          <div key={m.id} className="flex justify-between py-2 border-b last:border-0"><span>{i + 1}. {m.profile?.full_name ?? "Morador"} — {medalFor(m.points)}</span><b>{m.points} pts</b></div>))}
+          <Link href="/ranking" className="text-sm text-watermelon">Ver ranking completo →</Link></Card>
       )}
       {events.length > 0 && (
-        <Card><h2 className="font-semibold mb-3">\U0001F4C5 Pr\u00F3ximos eventos</h2>{events.map((ev) => (
+        <Card><h2 className="font-semibold mb-3">📅 Próximos eventos</h2>{events.map((ev) => (
           <div key={ev.id} className="py-2 border-b last:border-0"><b>{ev.title}</b><p className="text-xs text-muted">{new Date(ev.starts_at).toLocaleString("pt-BR")}</p></div>))}</Card>
       )}
       {tasks.length > 0 && (
-        <Card><h2 className="font-semibold mb-3">\u2705 Tarefas recentes</h2>{tasks.slice(0, 3).map((t) => (
+        <Card><h2 className="font-semibold mb-3">✅ Tarefas recentes</h2>{tasks.slice(0, 3).map((t) => (
           <div key={t.id} className="flex justify-between py-2 border-b last:border-0"><span>{t.title}</span><span className="text-sm text-muted">{t.points} pts</span></div>))}
-          <Link href="/tarefas" className="text-sm text-watermelon">Ver todas \u2192</Link></Card>
+          <Link href="/tarefas" className="text-sm text-watermelon">Ver todas →</Link></Card>
       )}
     </div>
   </main>);
