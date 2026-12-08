@@ -341,7 +341,16 @@ drop policy if exists members_delete on public.home_members;
 create policy members_delete on public.home_members for delete using (public.is_admin(home_id));
 -- profiles: cada um vê/edita o próprio; membros da mesma casa veem os colegas via members
 drop policy if exists profiles_select on public.profiles;
-create policy profiles_select on public.profiles for select using (id = auth.uid());
+create policy profiles_select on public.profiles for select using (
+  id = auth.uid()
+  or exists (
+    select 1
+    from public.home_members hm1
+    join public.home_members hm2 on hm1.home_id = hm2.home_id
+    where hm1.user_id = auth.uid()
+      and hm2.user_id = profiles.id
+  )
+);
 drop policy if exists profiles_upsert on public.profiles;
 create policy profiles_upsert on public.profiles for insert with check (id = auth.uid());
 drop policy if exists profiles_update on public.profiles;

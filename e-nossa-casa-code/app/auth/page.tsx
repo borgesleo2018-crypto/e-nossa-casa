@@ -4,6 +4,15 @@ import { supabase } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
 import { inputCls, btnPrimary } from "@/components/ui";
 import HouseLogo from "@/components/HouseLogo";
+// Traduz os erros do Supabase para português, para ninguém ver mensagem em inglês.
+function friendlyAuthError(message?: string): string {
+  const m = (message ?? "").toLowerCase();
+  if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos. Confira os dois e tente de novo — se a conta não existe, cria uma em “Criar conta”.";
+  if (m.includes("email rate limit")) return "Muitas tentativas seguidas. Espera uns minutos e tenta de novo.";
+  if (m.includes("user already registered") || m.includes("already registered")) return "Esse e-mail já tem conta. Tenta entrar com ele.";
+  if (m.includes("email not confirmed")) return "Esse e-mail ainda não foi confirmado. Olha a caixa de entrada (e o spam).";
+  return message ?? "Erro ao autenticar.";
+}
 export default function AuthPage() {
   const toast = useToast();
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
@@ -19,14 +28,14 @@ export default function AuthPage() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name || null } } });
         if (error) throw error;
         if (data.user) await supabase.from("profiles").upsert({ id: data.user.id, full_name: name || null });
-        toast("Conta criada! Confirme o e-mail se o Supabase pedir, depois entre.");
+        toast("Conta criada! Agora é só entrar.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast("Bem-vindo de volta!");
         window.location.href = "/dashboard";
       }
-    } catch (err: any) { toast(err?.message ?? "Erro ao autenticar.", "error"); }
+    } catch (err: any) { toast(friendlyAuthError(err?.message), "error"); }
     setLoading(false);
   }
   return (<main className="min-h-screen flex items-center justify-center p-4">

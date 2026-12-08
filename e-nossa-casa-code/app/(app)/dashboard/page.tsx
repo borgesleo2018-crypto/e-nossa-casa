@@ -45,7 +45,12 @@ export default function Dashboard() {
       supabase.from("tasks").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }).limit(5),
       supabase.from("expenses").select("*").eq("home_id", home!.id),
       supabase.from("calendar_events").select("*").eq("home_id", home!.id).gte("starts_at", new Date().toISOString()).order("starts_at").limit(5),
-      supabase.from("task_completions").select("*").eq("home_id", home!.id).gte("completed_at", firstDay.toISOString()),
+      // Tarefas concluídas do mês: contadas via points_transactions, porque
+      // concluir uma tarefa agora apaga a tarefa — e apagar a tarefa apaga
+      // também o registro em task_completions (chave estrangeira em cascata).
+      // Os pontos ficam salvos em points_transactions, então a contagem
+      // continua certa mesmo depois da tarefa sumir da lista.
+      supabase.from("points_transactions").select("*").eq("home_id", home!.id).eq("reason", "Tarefa concluída").gte("created_at", firstDay.toISOString()),
     ]);
     setTasks(t.data ?? []); setExpenses(e.data ?? []); setEvents(ev.data ?? []); setCompletions(c.data ?? []);
   })(); }, [home]);

@@ -19,6 +19,11 @@ export default function Tarefas() {
   async function complete(t: Task) {
     const { data, error } = await supabase.rpc("complete_task", { p_task: t.id, p_user: userId });
     if (error) return toast(error.message, "error");
+    // Concluir também apaga a tarefa da lista: os pontos já foram somados
+    // pela função do banco (e ficam em points_transactions), então apagar
+    // aqui não tira os pontos de ninguém.
+    const { error: delError } = await supabase.from("tasks").delete().eq("id", t.id);
+    if (delError) return toast(delError.message, "error");
     toast(`Tarefa concluída! +${data ?? t.points} pontos 🎉`);
     await notify(home!.id, userId, "Tarefa concluída", `${t.title} (+${t.points} pts)`);
     await supabase.from("feed_posts").insert({ home_id: home!.id, user_id: userId, text: `✅ Concluiu a tarefa "${t.title}" e ganhou ${t.points} pontos!` });
