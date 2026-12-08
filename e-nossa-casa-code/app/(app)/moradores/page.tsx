@@ -97,6 +97,13 @@ export default function Moradores() {
     await supabase.from("points_transactions").insert({ home_id: home!.id, user_id: m.user_id, amount: delta, reason: "Ajuste manual do administrador" });
     toast("Pontos ajustados."); reload();
   }
+  async function expelMember(memberId: string, memberName: string) {
+    if (role !== "admin") return toast("Só o administrador pode expulsar moradores.", "error");
+    if (!confirm(`Tem certeza que quer expulsar ${memberName} da casa?`)) return;
+    const { error } = await supabase.from("home_members").delete().eq("id", memberId);
+    if (error) return toast(error.message, "error");
+    toast(`${memberName} foi expulso(a) da casa.`); reload();
+  }
   return (<main>
     <PageHeader title="Moradores" sub={`${home!.name} — ${members.length} morador(es). Papéis: admin gerencia a casa; morador participa.`} />
     <Card><h2 className="font-semibold mb-2">👤 Seu nome</h2>
@@ -118,7 +125,7 @@ export default function Moradores() {
         {members.map((m) => (<div key={m.id} className="flex items-center justify-between py-2 border-b last:border-0">
           <div><b>{m.profile?.full_name ?? "Morador"}</b> <span className="text-xs bg-watermelon-soft text-watermelon rounded-full px-2 py-0.5">{m.role}</span>
             <p className="text-xs text-muted">{m.points} pts — {medalFor(m.points)}</p></div>
-          {role === "admin" && <div className="flex gap-1"><button className={btnGhost} onClick={() => adjustPoints(m.id, 10)}>+10</button><button className={btnGhost} onClick={() => adjustPoints(m.id, -10)}>−10</button></div>}
+          {role === "admin" && <div className="flex gap-1"><button className={btnGhost} onClick={() => adjustPoints(m.id, 10)}>+10</button><button className={btnGhost} onClick={() => adjustPoints(m.id, -10)}>−10</button>{m.user_id !== userId && <button className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50" onClick={() => expelMember(m.id, m.profile?.full_name ?? "Morador")}>Expulsar</button>}</div>}
         </div>))}</Card>
       <div className="space-y-4">
         {role === "admin" && <Card><h2 className="font-semibold mb-2">Convidar por e-mail</h2>

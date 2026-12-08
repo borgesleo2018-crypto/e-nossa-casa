@@ -4,12 +4,38 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { useHouse, audit } from "@/lib/home";
 import { useToast } from "@/components/Toast";
-import { Card, PageHeader, inputCls, btnPrimary } from "@/components/ui";
+import { Card, PageHeader, inputCls, btnPrimary, btnGhost } from "@/components/ui";
 import { fmtBRL, medalFor } from "@/lib/utils";
 export default function Dashboard() {
   const toast = useToast();
   const { userId, home, members, loading, reload } = useHouse();
   const [name, setName] = useState("");
+  const [joinCode, setJoinCode] = useState("");
+  const [joining, setJoining] = useState(false);
+  async function joinWithCode(e: React.FormEvent) {
+    e.preventDefault();
+    const clean = joinCode.trim().toUpperCase();
+    if (!clean) return toast("Informe o código da casa.", "error");
+    setJoining(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { toast("Sua sessão expirou. Entre novamente.", "error"); setJoining(false); return; }
+    const res = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ code: clean }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(out.error ?? "Código inválido ou já usado.", "error"); setJoining(false); return; }
+    toast("Você entrou na casa!"); setJoinCode(""); await reload();
+    setJoining(false);
+  }
+  function copyHouseCode() {
+    if (!home?.invite_code) return;
+    navigator.clipboard.writeText(home.invite_code); toast("Código copiado!");
+  }
+  function shareHouseCode() {
+    if (!home?.invite_code) return;
+    const link = `https://e-nossa-casa-u7hw.vercel.app/moradores?code=${home.invite_code}`;
+    const text = `Entra na minha casa no É Nossa Casa! É só abrir o link e entrar com o código ${home.invite_code}: ${link}`;
+    if (navigator.share) navigator.share({ title: "É Nossa Casa", text }).catch(() => {});
+    else { navigator.clipboard.writeText(text); toast("Convite copiado! Cola no WhatsApp."); }
+  }
   const [tasks, setTasks] = useState<any[]>([]); const [expenses, setExpenses] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]); const [creating, setCreating] = useState(false);
   useEffect(() => { if (!home) return; (async () => {
@@ -22,6 +48,7 @@ export default function Dashboard() {
   })(); }, [home]);
   if (loading) return <p>Carregando...</p>;
   if (!home) return (<main><PageHeader title="Monte sua casa" sub="Você ainda não faz parte de uma casa. Crie a sua — você será o administrador." />
+    <div className="space-y-4">
     <Card><form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return toast("Dê um nome para a casa.", "error"); setCreating(true);
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { toast("Sua sessão expirou. Entre novamente.", "error"); setCreating(false); return; }
@@ -34,13 +61,23 @@ export default function Dashboard() {
       if (!created) { toast("A casa foi criada no servidor, mas não consegui carregá-la. Atualiza a página e tenta de novo.", "error"); setCreating(false); return; }
       toast("Casa criada! Bem-vindo(a) ao É Nossa Casa."); setCreating(false); }}>
       <input className={inputCls} placeholder="Nome da casa — ex.: Casa da Praia" value={name} onChange={(e) => setName(e.target.value)} />
-      <button className={btnPrimary} disabled={creating}>Criar casa</button></form>
-    <p className="text-sm text-muted mt-3">Já foi convidado? Entre com o código em <Link className="text-watermelon" href="/moradores">Moradores → Entrar com código</Link>.</p></Card></main>);
+      <button className={btnPrimary} disabled={creating}>Criar casa</button></form></Card>
+    <Card><h2 className="font-semibold mb-2">🏠 Entrar numa casa com código</h2>
+      <p className="text-sm text-muted mb-3">Recebeu um código de alguém? Digita aqui para entrar na casa dela, sem criar uma nova.</p>
+      <form onSubmit={joinWithCode} className="flex gap-2"><input className={inputCls} placeholder="Código da casa — ex.: A1B2C3" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} /><button className={btnPrimary} disabled={joining}>Entrar</button></form></Card>
+    </div>
+    <p className="text-sm text-muted mt-3">Já foi convidado? Entre com o código em <Link className="text-watermelon" href="/moradores">Moradores → Entrar com código</Link>.</p></main>);
   const totalExp = expenses.reduce((s, x) => s + Number(x.amount), 0);
   const top = [...members].sort((a, b) => b.points - a.points).slice(0, 3);
   const stats: [string, string, string][] = [["Moradores", String(members.length), "👥"], ["Tarefas", String(tasks.length), "✅"], ["Despesas (total)", fmtBRL(totalExp), "💰"], ["Próximos eventos", String(events.length), "📅"]];
   return (<main>
     <PageHeader title={`Olá, ${home!.name} 🏠`} sub="Resumo da casa — progresso, ranking e próximos compromissos." />
+    {home!.invite_code ? (
+      <Card className="mb-6"><div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="font-semibold">🏠 Código da casa</h2><p className="text-2xl font-bold tracking-widest text-watermelon mt-1">{home!.invite_code}</p><p className="text-sm text-muted">Manda esse código para convidar alguém para a sua casa.</p></div>
+        <div className="flex gap-2"><button className={btnPrimary} onClick={copyHouseCode}>Copiar código</button><button className={btnGhost} onClick={shareHouseCode}>Compartilhar</button></div>
+      </div></Card>
+    ) : null}
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
       {stats.map(([l, v, icon]) => (
         <Card key={l} className="transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.08)]"><span className="text-xl leading-none">{icon}</span><p className="text-xs text-muted mt-2">{l}</p><p className="text-2xl font-bold tracking-tight mt-0.5">{v}</p></Card>))}

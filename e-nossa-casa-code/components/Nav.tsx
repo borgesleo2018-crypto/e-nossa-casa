@@ -12,7 +12,7 @@ const LINKS = [
 ];
 // No celular só 5 abas principais + "Mais": 15 botões rolando na horizontal
 // deixava a tela poluída. O resto fica no menu "Mais".
-const MOBILE_MAIN = [LINKS[0], LINKS[2], LINKS[11], LINKS[12], LINKS[14]];
+const MOBILE_MAIN = [LINKS[0], LINKS[2], LINKS[11], LINKS[1], LINKS[3]];
 const MOBILE_MORE = LINKS.filter((l) => !MOBILE_MAIN.includes(l));
 export default function Nav({ homeName }: { homeName?: string }) {
   const path = usePathname();

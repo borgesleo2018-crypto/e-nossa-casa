@@ -27,7 +27,8 @@ export async function POST(req: Request) {
 
     // 1) Tenta o código como código da casa.
     let homeId: string | null = null;
-    const { data: homeByCode } = await admin.from("homes").select("id").eq("invite_code", clean).maybeSingle();
+    const { data: homeByCode, error: codeError } = await admin.from("homes").select("id").eq("invite_code", clean).maybeSingle();
+    if (codeError) return NextResponse.json({ error: `Não consegui ler o código da casa: ${codeError.message}` }, { status: 500 });
     if (homeByCode) homeId = homeByCode.id;
 
     // 2) Se não for código da casa, tenta como código de convite por e-mail.
@@ -42,6 +43,11 @@ export async function POST(req: Request) {
 
     const { data: existing } = await admin.from("home_members").select("id").eq("home_id", homeId).eq("user_id", user.id).maybeSingle();
     if (existing) return NextResponse.json({ error: "Você já faz parte desta casa." }, { status: 400 });
+
+    // Se a pessoa já tem outra casa, ela sai dela e entra nesta: o app só
+    // mostra a primeira casa do usuário, então sem trocar ela continuaria
+    // vendo a casa antiga mesmo depois de entrar na nova.
+    await admin.from("home_members").delete().eq("user_id", user.id).neq("home_id", homeId);
 
     const { data: member, error: memberError } = await admin.from("home_members").insert({ home_id: homeId, user_id: user.id, role: "morador", points: 0 }).select().single();
     if (memberError || !member) return NextResponse.json({ error: memberError?.message ?? "Erro ao entrar na casa." }, { status: 400 });
