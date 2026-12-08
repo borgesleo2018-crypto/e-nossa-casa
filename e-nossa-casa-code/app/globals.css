@@ -1,7 +1,7 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 
 html { scroll-behavior: smooth; }
-body { @apply bg-[#FBFAF9] text-ink antialiased; font-feature-settings: "cv11", "ss01"; }
+body { @apply bg-[#FBFAF9] text-ink antialiased; font-feature-settings: "cv11", "ss01"; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 ::selection { background: #FF385C; color: #fff; }
 input::placeholder, textarea::placeholder { color: #9CA3AF; }
 * { scrollbar-width: thin; scrollbar-color: #E5E7EB transparent; }

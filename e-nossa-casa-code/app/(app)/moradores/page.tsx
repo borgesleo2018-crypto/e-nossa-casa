@@ -12,8 +12,17 @@ export default function Moradores() {
   const [email, setEmail] = useState(""); const [code, setCode] = useState("");
   const [invites, setInvites] = useState<Invitation[]>([]); const [sending, setSending] = useState(false);
   const [myName, setMyName] = useState("");
+  const [leaving, setLeaving] = useState(false);
   const loadInvites = async () => { if (!home) return; const { data } = await supabase.from("invitations").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }); setInvites((data as Invitation[]) ?? []); };
   useEffect(() => { loadInvites(); }, [home]);
+  // Se a pessoa abriu o link de convite (…/moradores?code=XXXXXX), o código
+  // já vem preenchido no campo "Entrar com código".
+  useEffect(() => {
+    try {
+      const c = new URLSearchParams(window.location.search).get("code");
+      if (c) setCode(c.trim().toUpperCase());
+    } catch {}
+  }, []);
   // Hooks sempre no topo, antes do retorno de "sem casa": se useState/useEffect
   // ficarem depois do `if (!home) return`, o React quebra a página com
   // "client-side exception" quando a casa carrega.
@@ -64,9 +73,21 @@ export default function Moradores() {
     toast("Nome salvo!"); reload();
   }
   function shareHouseCode() {
-    const text = `Entra na minha casa no É Nossa Casa! Código: ${home!.invite_code} — https://e-nossa-casa-u7hw.vercel.app`;
+    const link = `https://e-nossa-casa-u7hw.vercel.app/moradores?code=${home!.invite_code}`;
+    const text = `Entra na minha casa no É Nossa Casa! É só abrir o link e entrar com o código ${home!.invite_code}: ${link}`;
     if (navigator.share) navigator.share({ title: "É Nossa Casa", text }).catch(() => {});
     else { navigator.clipboard.writeText(text); toast("Convite copiado! Cola no WhatsApp."); }
+  }
+  async function leaveHouse() {
+    if (!confirm("Tem certeza que quer sair desta casa? Você vai poder criar outra casa ou entrar em outra com código.")) return;
+    setLeaving(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { toast("Sua sessão expirou. Entre novamente.", "error"); setLeaving(false); return; }
+    const res = await fetch("/api/leave", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` } });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(out.error ?? "Erro ao sair da casa.", "error"); setLeaving(false); return; }
+    toast("Você saiu da casa."); reload();
+    window.location.href = "/dashboard";
   }
   async function adjustPoints(memberId: string, delta: number) {
     if (role !== "admin") return toast("Só o administrador pode ajustar pontos.", "error");
@@ -109,7 +130,9 @@ export default function Moradores() {
             <button className="text-muted" onClick={async () => { await supabase.from("invitations").delete().eq("id", i.id); loadInvites(); toast("Convite excluído."); }}>Excluir</button></span>
           </div>))}</Card>}
         <Card><h2 className="font-semibold mb-2">Entrar com código</h2>
-          <form onSubmit={join} className="flex gap-2"><input className={inputCls} placeholder="Código do convite" value={code} onChange={(e) => setCode(e.target.value)} /><button className={btnPrimary}>Entrar</button></form></Card>
+          <form onSubmit={join} className="flex gap-2"><input className={inputCls} placeholder="Código do convite" value={code} onChange={(e) => setCode(e.target.value)} /><button className={btnPrimary}>Entrar</button></form>
+          <p className="text-xs text-muted mt-2">Se você já tem uma casa, saia dela primeiro para entrar em outra.</p>
+          <button className={btnGhost + " mt-3"} disabled={leaving} onClick={leaveHouse}>Sair desta casa</button></Card>
       </div>
     </div>
   </main>);

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border border-black/[0.04] bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04)] ${className}`}>{children}</section>;
+  return <section className={`rounded-3xl border border-black/[0.04] bg-white p-5 md:p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04)] ${className}`}>{children}</section>;
 }
 export function PageHeader({ title, sub }: { title: string; sub?: string }) {
   return <header className="mb-6"><h1 className="text-[28px] leading-tight font-bold tracking-tight">{title}</h1>{sub && <p className="text-[15px] text-muted mt-1">{sub}</p>}</header>;
