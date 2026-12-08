@@ -8,6 +8,8 @@ import type { Task } from "@/lib/types";
 export default function Tarefas() {
   const toast = useToast();
   const { userId, home, role } = useHouse();
+  const [tasks, setTasks] = useState<Task[]>([]); const [title, setTitle] = useState("");
+  const [points, setPoints] = useState(10); const [freq, setFreq] = useState("semanal");
   const [query, setQuery] = useState("");
   const visibleTasks = tasks.filter((t) => t.title.toLowerCase().includes(query.toLowerCase()));
   const load = async () => { if (!home) return; const { data } = await supabase.from("tasks").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }); setTasks((data as Task[]) ?? []); };
