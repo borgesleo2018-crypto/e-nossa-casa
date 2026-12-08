@@ -104,11 +104,35 @@ export default function Moradores() {
     if (error) return toast(error.message, "error");
     toast(`${memberName} foi expulso(a) da casa.`); reload();
   }
+  async function uploadAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; if (!file || !userId) return;
+    if (file.size > 5 * 1024 * 1024) return toast("A foto precisa ter no máximo 5 MB.", "error");
+    const ext = file.name.split(".").pop() ?? "jpg";
+    const path = `avatars/${userId}/${Date.now()}.${ext}`;
+    const { error: upError } = await supabase.storage.from("feed-photos").upload(path, file, { upsert: true });
+    if (upError) return toast(upError.message, "error");
+    const { data } = supabase.storage.from("feed-photos").getPublicUrl(path);
+    const { error } = await supabase.from("profiles").upsert({ id: userId, avatar_url: data.publicUrl });
+    if (error) return toast(error.message, "error");
+    toast("Foto atualizada!"); reload();
+  }
+  async function deleteMyAccount() {
+    if (!confirm("Tem certeza? Isso apaga sua conta e todos os seus dados do É Nossa Casa. Essa ação não pode ser desfeita.")) return;
+    if (!confirm("Confirma mesmo? Sua conta será apagada para sempre.")) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return toast("Sua sessão expirou. Entre novamente.", "error");
+    const res = await fetch("/api/delete-account", { method: "POST", headers: { Authorization: `Bearer ${session.access_token}` } });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) return toast(out.error ?? "Erro ao excluir a conta.", "error");
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
   return (<main>
     <PageHeader title="Moradores" sub={`${home!.name} — ${members.length} morador(es). Papéis: admin gerencia a casa; morador participa.`} />
-    <Card><h2 className="font-semibold mb-2">👤 Seu nome</h2>
-      <p className="text-sm text-muted">É esse nome que aparece em Moradores e no Ranking. Se está aparecendo só “Morador”, digita seu nome aqui e salva.</p>
+    <Card><h2 className="font-semibold mb-2">👤 Seu nome e foto</h2>
+      <p className="text-sm text-muted">É esse nome e essa foto que aparecem em Moradores e no Ranking. Se está aparecendo só “Morador”, digita seu nome aqui e salva.</p>
       <form onSubmit={saveMyName} className="flex gap-2 mt-3"><input className={inputCls} placeholder="Seu nome — ex.: Leonardo Borges" value={myName} onChange={(e) => setMyName(e.target.value)} /><button className={btnPrimary}>Salvar nome</button></form>
+      <label className="inline-flex items-center gap-2 mt-3 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-medium cursor-pointer hover:bg-gray-50">📷 Trocar foto de perfil<input type="file" accept="image/*" className="hidden" onChange={uploadAvatar} /></label>
     </Card>
     <Card><h2 className="font-semibold mb-2">🏠 Código da casa</h2>
       {home!.invite_code ? (<>
@@ -123,8 +147,11 @@ export default function Moradores() {
     <div className="grid md:grid-cols-2 gap-4 mt-4">
       <Card><h2 className="font-semibold mb-3">Moradores</h2>
         {members.map((m) => (<div key={m.id} className="flex items-center justify-between py-2 border-b last:border-0">
-          <div><b>{m.profile?.full_name ?? "Morador"}</b> <span className="text-xs bg-watermelon-soft text-watermelon rounded-full px-2 py-0.5">{m.role}</span>
+          <div className="flex items-center gap-3">
+            {m.profile?.avatar_url ? <img src={m.profile.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover" /> : <span className="w-10 h-10 rounded-full bg-watermelon-soft text-watermelon flex items-center justify-center font-bold">{(m.profile?.full_name ?? "M")[0]}</span>}
+            <div><b>{m.profile?.full_name ?? "Morador"}</b> <span className="text-xs bg-watermelon-soft text-watermelon rounded-full px-2 py-0.5">{m.role}</span>
             <p className="text-xs text-muted">{m.points} pts — {medalFor(m.points)}</p></div>
+          </div>
           {role === "admin" && <div className="flex gap-1"><button className={btnGhost} onClick={() => adjustPoints(m.id, 10)}>+10</button><button className={btnGhost} onClick={() => adjustPoints(m.id, -10)}>−10</button>{m.user_id !== userId && <button className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50" onClick={() => expelMember(m.id, m.profile?.full_name ?? "Morador")}>Expulsar</button>}</div>}
         </div>))}</Card>
       <div className="space-y-4">
@@ -141,6 +168,10 @@ export default function Moradores() {
           <p className="text-xs text-muted mt-2">Se você já tem uma casa, saia dela primeiro para entrar em outra.</p>
           <button className={btnGhost + " mt-3"} disabled={leaving} onClick={leaveHouse}>Sair desta casa</button></Card>
       </div>
+      <Card className="mt-4"><h2 className="font-semibold mb-2">⚙️ Sua conta</h2>
+        <p className="text-sm text-muted">Leia nossa <a className="text-watermelon underline" href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>. Se quiser apagar sua conta e todos os seus dados, use o botão abaixo — a ação não pode ser desfeita.</p>
+        <button className="mt-3 rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50" onClick={deleteMyAccount}>Excluir minha conta</button>
+      </Card>
     </div>
   </main>);
 }

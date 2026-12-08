@@ -10,5 +10,6 @@ export default function Home() {
       <Link href="/auth" className="rounded-full bg-watermelon px-6 py-3 text-white font-semibold shadow-[0_6px_16px_rgba(255,56,92,0.35)] transition hover:bg-watermelon-dark">Entrar / Criar conta</Link>
       <Link href="/dashboard" className="rounded-full border border-gray-200 bg-white px-6 py-3 font-medium transition hover:bg-gray-50">Ir para o app</Link>
     </div>
+    <p className="text-xs text-gray-400 mt-10"><Link className="underline" href="/privacidade">Política de Privacidade</Link></p>
   </main>);
 }

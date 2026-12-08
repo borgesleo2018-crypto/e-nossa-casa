@@ -38,14 +38,34 @@ export default function Dashboard() {
   }
   const [tasks, setTasks] = useState<any[]>([]); const [expenses, setExpenses] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]); const [creating, setCreating] = useState(false);
+  const [completions, setCompletions] = useState<any[]>([]);
   useEffect(() => { if (!home) return; (async () => {
-    const [t, e, ev] = await Promise.all([
+    const firstDay = new Date(); firstDay.setDate(1); firstDay.setHours(0, 0, 0, 0);
+    const [t, e, ev, c] = await Promise.all([
       supabase.from("tasks").select("*").eq("home_id", home!.id).order("created_at", { ascending: false }).limit(5),
       supabase.from("expenses").select("*").eq("home_id", home!.id),
       supabase.from("calendar_events").select("*").eq("home_id", home!.id).gte("starts_at", new Date().toISOString()).order("starts_at").limit(5),
+      supabase.from("task_completions").select("*").eq("home_id", home!.id).gte("completed_at", firstDay.toISOString()),
     ]);
-    setTasks(t.data ?? []); setExpenses(e.data ?? []); setEvents(ev.data ?? []);
+    setTasks(t.data ?? []); setExpenses(e.data ?? []); setEvents(ev.data ?? []); setCompletions(c.data ?? []);
   })(); }, [home]);
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const reminders = [
+    ...tasks.filter((t) => t.due_date && t.due_date <= todayISO).map((t) => ({ kind: "Tarefa", text: t.title, href: "/tarefas", late: t.due_date < todayISO })),
+    ...events.filter((ev) => (ev.starts_at ?? "").slice(0, 10) === todayISO).map((ev) => ({ kind: "Evento", text: ev.title, href: "/calendario", late: false })),
+  ];
+  const monthExpenses = expenses.filter((x) => (x.paid_at ?? "").startsWith(todayISO.slice(0, 7))).reduce((s, x) => s + Number(x.amount), 0);
+  const monthTop = (() => {
+    const counts = new Map<string, number>();
+    completions.forEach((c) => counts.set(c.user_id, (counts.get(c.user_id) ?? 0) + 1));
+    let best: [string, number] | null = null;
+    counts.forEach((n, id) => { if (!best || n > best[1]) best = [id, n]; });
+    if (!best) return null;
+    const m = members.find((x) => x.user_id === best![0]);
+    return { name: m?.profile?.full_name ?? "Morador", count: best![1] };
+  })();
+  const stepsDone = { invite: members.length > 1, task: tasks.length > 0, expense: expenses.length > 0 };
+  const stepsTotal = Object.values(stepsDone).filter(Boolean).length;
   if (loading) return <p>Carregando...</p>;
   if (!home) return (<main><PageHeader title="Monte sua casa" sub="Você ainda não faz parte de uma casa. Crie a sua — você será o administrador." />
     <div className="space-y-4">
@@ -78,6 +98,29 @@ export default function Dashboard() {
         <div className="flex gap-2"><button className={btnPrimary} onClick={copyHouseCode}>Copiar código</button><button className={btnGhost} onClick={shareHouseCode}>Compartilhar</button></div>
       </div></Card>
     ) : null}
+    {stepsTotal < 3 && (
+      <Card className="mb-6"><h2 className="font-semibold">👋 Primeiros passos <span className="text-muted font-normal text-sm">({stepsTotal}/3)</span></h2>
+        <ul className="mt-2 space-y-2 text-sm">
+          <li>{stepsDone.invite ? "✅" : "⬜"} Convidar moradores — <Link className="text-watermelon" href="/moradores">copiar o código da casa</Link></li>
+          <li>{stepsDone.task ? "✅" : "⬜"} Criar a primeira tarefa — <Link className="text-watermelon" href="/tarefas">ir para Tarefas</Link></li>
+          <li>{stepsDone.expense ? "✅" : "⬜"} Registrar a primeira despesa — <Link className="text-watermelon" href="/despesas">ir para Despesas</Link></li>
+        </ul>
+      </Card>
+    )}
+    <div className="grid md:grid-cols-2 gap-4 mb-6">
+      <Card><h2 className="font-semibold mb-2">🔔 Lembretes de hoje</h2>
+        {reminders.length === 0 ? <p className="text-sm text-muted">Nada para hoje. Tarefas com prazo e eventos do dia aparecem aqui.</p> : reminders.map((r, i) => (
+          <Link key={i} href={r.href} className="flex justify-between py-1.5 border-b last:border-0 text-sm"><span>{r.kind === "Tarefa" ? "✅" : "📅"} {r.text}</span>{r.late && <span className="text-red-500 text-xs font-semibold">atrasada</span>}</Link>
+        ))}
+      </Card>
+      <Card><h2 className="font-semibold mb-2">📊 Resumo do mês</h2>
+        <div className="space-y-1.5 text-sm">
+          <div className="flex justify-between"><span>Tarefas concluídas</span><b>{completions.length}</b></div>
+          <div className="flex justify-between"><span>Despesas do mês</span><b>{fmtBRL(monthExpenses)}</b></div>
+          <div className="flex justify-between"><span>Morador(a) do mês</span><b>{monthTop ? `${monthTop.name} (${monthTop.count})` : "—"}</b></div>
+        </div>
+      </Card>
+    </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
       {stats.map(([l, v, icon]) => (
         <Card key={l} className="transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.08)]"><span className="text-xl leading-none">{icon}</span><p className="text-xs text-muted mt-2">{l}</p><p className="text-2xl font-bold tracking-tight mt-0.5">{v}</p></Card>))}
