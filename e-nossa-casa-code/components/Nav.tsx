@@ -11,14 +11,12 @@ const LINKS = [
   ["Agenda", "/calendario", "📅"], ["Mural", "/mural", "📌"], ["Feed", "/feed", "📰"],
   ["Chat", "/chat", "💬"], ["Alertas", "/notificacoes", "🔔"], ["Muse", "/muse", "✦"],
 ];
-// No celular só 5 abas principais + "Mais": 15 botões rolando na horizontal
-// deixava a tela poluída. O resto fica no menu "Mais".
-const MOBILE_MAIN = [LINKS[0], LINKS[2], LINKS[11], LINKS[1], LINKS[3]];
-const MOBILE_MORE = LINKS.filter((l) => !MOBILE_MAIN.includes(l));
+// No celular só 4 atalhos na barra de baixo: Dashboard, Tarefas, Feed e Menu.
+// Tudo o resto fica na página Menu, organizado por grupos (Casa, Rotina,
+// Finanças e compras, Social, Assistente) — sem lista gigante rolando.
+const MOBILE_MAIN = [LINKS[0], LINKS[2], LINKS[11], ["Menu", "/menu", "☰"] as [string, string, string]];
 export default function Nav({ homeName }: { homeName?: string }) {
   const path = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = MOBILE_MORE.some(([, href]) => path === href);
   async function signOut() {
     await supabase.auth.signOut();
     window.location.href = "/auth";
@@ -41,25 +39,12 @@ export default function Nav({ homeName }: { homeName?: string }) {
         <button onClick={signOut} className="mt-3 mx-2 flex items-center gap-2 rounded-full px-4 py-2 text-sm text-gray-500 transition hover:bg-gray-100">🚪 Sair da conta</button>
       </aside>
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3">
-        {moreOpen && (
-          <div className="mb-2 rounded-3xl border border-black/[0.04] bg-white/95 backdrop-blur p-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] grid grid-cols-2 gap-1">
-            {MOBILE_MORE.map(([label, href, icon]) => (
-              <Link key={href} href={href} onClick={() => setMoreOpen(false)} className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm ${path === href ? "bg-watermelon text-white font-semibold" : "text-gray-700 hover:bg-gray-100"}`}>
-                <span>{icon}</span>{label}
-              </Link>
-            ))}
-            <button onClick={signOut} className="flex items-center gap-2 rounded-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"><span>🚪</span>Sair da conta</button>
-          </div>
-        )}
-        <nav className="flex items-center justify-between rounded-full border border-black/[0.04] bg-white/95 backdrop-blur px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+        <nav className="flex items-center justify-around rounded-full border border-black/[0.04] bg-white/95 backdrop-blur px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
           {MOBILE_MAIN.map(([label, href, icon]) => (
-            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1 text-[10px] font-medium transition ${path === href ? "text-watermelon" : "text-gray-500"}`}>
-              <span className="text-lg leading-none">{icon}</span>{label}
+            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-1 text-[11px] font-medium transition ${path === href ? "text-watermelon" : "text-gray-500"}`}>
+              <span className="text-xl leading-none">{icon}</span>{label}
             </Link>
           ))}
-          <button onClick={() => setMoreOpen((v) => !v)} className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1 text-[10px] font-medium transition ${moreActive || moreOpen ? "text-watermelon" : "text-gray-500"}`}>
-            <span className="text-lg leading-none">⋯</span>Mais
-          </button>
         </nav>
       </div>
     </>
