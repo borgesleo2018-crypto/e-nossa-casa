@@ -170,7 +170,10 @@ export default function Moradores() {
       </div>
       <Card className="mt-4"><h2 className="font-semibold mb-2">⚙️ Sua conta</h2>
         <p className="text-sm text-muted">Leia nossa <a className="text-watermelon underline" href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>. Se quiser apagar sua conta e todos os seus dados, use o botão abaixo — a ação não pode ser desfeita.</p>
-        <button className="mt-3 rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50" onClick={deleteMyAccount}>Excluir minha conta</button>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button className={btnGhost} onClick={async () => { await supabase.auth.signOut(); window.location.href = "/auth"; }}>🚪 Sair da conta</button>
+          <button className="rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50" onClick={deleteMyAccount}>Excluir minha conta</button>
+        </div>
       </Card>
     </div>
   </main>);

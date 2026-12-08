@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 import HouseLogo from "./HouseLogo";
 const LINKS = [
   ["Dashboard", "/dashboard", "🏠"], ["Moradores", "/moradores", "👥"], ["Tarefas", "/tarefas", "✅"],
@@ -18,6 +19,10 @@ export default function Nav({ homeName }: { homeName?: string }) {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = MOBILE_MORE.some(([, href]) => path === href);
+  async function signOut() {
+    await supabase.auth.signOut();
+    window.location.href = "/auth";
+  }
   return (
     <>
       <aside className="hidden md:flex w-72 shrink-0 flex-col bg-white/80 backdrop-blur px-5 py-6 sticky top-0 h-screen">
@@ -33,6 +38,7 @@ export default function Nav({ homeName }: { homeName?: string }) {
           ))}
         </nav>
         <p className="mt-auto px-2 pt-6 text-[11px] leading-relaxed text-gray-400">Feito para a sua casa,<br />em período de teste.</p>
+        <button onClick={signOut} className="mt-3 mx-2 flex items-center gap-2 rounded-full px-4 py-2 text-sm text-gray-500 transition hover:bg-gray-100">🚪 Sair da conta</button>
       </aside>
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3">
         {moreOpen && (
@@ -42,6 +48,7 @@ export default function Nav({ homeName }: { homeName?: string }) {
                 <span>{icon}</span>{label}
               </Link>
             ))}
+            <button onClick={signOut} className="flex items-center gap-2 rounded-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"><span>🚪</span>Sair da conta</button>
           </div>
         )}
         <nav className="flex items-center justify-between rounded-full border border-black/[0.04] bg-white/95 backdrop-blur px-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
