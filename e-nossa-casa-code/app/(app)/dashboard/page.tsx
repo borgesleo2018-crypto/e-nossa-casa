@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase/client";
 import { useHouse, audit } from "@/lib/home";
 import { useToast } from "@/components/Toast";
 import { Card, PageHeader, inputCls, btnPrimary, btnGhost } from "@/components/ui";
+import { DashboardSkeleton } from "@/components/LoadingScreen";
 import { fmtBRL, medalFor } from "@/lib/utils";
 export default function Dashboard() {
   const toast = useToast();
@@ -76,7 +77,7 @@ export default function Dashboard() {
   })();
   const stepsDone = { invite: members.length > 1, task: tasks.length > 0, expense: expenses.length > 0 };
   const stepsTotal = Object.values(stepsDone).filter(Boolean).length;
-  if (loading) return <p>Carregando...</p>;
+  if (loading) return <DashboardSkeleton />;
   if (!home) return (<main><PageHeader title="Monte sua casa" sub="Você ainda não faz parte de uma casa. Crie a sua — você será o administrador." />
     <div className="space-y-4">
     <Card><form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return toast("Dê um nome para a casa.", "error"); setCreating(true);
